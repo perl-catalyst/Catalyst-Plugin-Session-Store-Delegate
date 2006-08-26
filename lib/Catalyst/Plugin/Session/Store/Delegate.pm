@@ -9,6 +9,8 @@ use base qw/
 use strict;
 use warnings;
 
+our $VERSION = "0.01";
+
 __PACKAGE__->mk_accessors(qw/_session_store_delegate/);
 
 sub session_store_model_name {
@@ -48,11 +50,15 @@ sub get_session_store_delegate {
     $model->$method( $id );
 }
 
-sub finalize_session {
+sub _clear_session_instance_data {
     my ( $c, @args ) = @_;
-    my $ret = $c->NEXT::finalize_session(@args); # let the session plugin do it's thing
-    $c->finalize_session_delegate($c->_session_store_delegate);
+    my $ret = $c->NEXT::_clear_session_instance_data(@args); # let the session plugin do it's thing
+    
+    my $delegate = $c->_session_store_delegate;
     $c->_session_store_delegate(undef);
+    $c->finalize_session_delegate($delegate) if $delegate;
+
+    return $ret;
 }
 
 sub finalize_session_delegate {

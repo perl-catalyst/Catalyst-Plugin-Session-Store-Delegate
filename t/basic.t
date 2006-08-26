@@ -20,7 +20,7 @@ my @mocks;
 }
 
 use Catalyst::Plugin::Session::Test::Store (
-    extra_tests => 3,
+    extra_tests => 4,
     backend     => "Delegate",
     config      => {
         get_delegate => sub {
