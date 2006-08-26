@@ -1,6 +1,10 @@
 #!/usr/bin/perl
 
 package Catalyst::Plugin::Session::Store::Delegate;
+use base qw/
+    Catalyst::Plugin::Session::Store
+    Class::Accessor::Fast
+/;
 
 use strict;
 use warnings;
@@ -39,7 +43,7 @@ sub get_session_store_delegate {
 
     # $model is not necessarily a catalyst model, just something that can
     # ->get_session_store_delegate($id)
-    my $model = $c->get_session_store_model($id);
+    my $model = $c->session_store_model($id);
 
     # allow methods or arbitrary code refs
     my $method = $c->config->{session}{get_delegate} || "get_session_store_delegate";
@@ -85,6 +89,16 @@ sub delete_session_data {
     my ( $id, $accessor, @args ) = $c->session_store_delegate_key_to_accessor($key, "delete");
 
     $c->session_store_delegate($id)->$accessor(@args);
+}
+
+sub delete_expired_sessions {
+    my $c = shift;
+
+    my $model = $c->session_store_model;
+
+    if ( eval { $model->can("delete_expired_sessions") } ) {
+        $model->delete_expired_sessions;
+    }
 }
 
 __PACKAGE__;
