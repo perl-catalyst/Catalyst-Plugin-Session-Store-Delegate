@@ -6,7 +6,7 @@ use warnings;
 use File::Temp;
 use File::Spec;
 
-use Test::MockObject;
+use Test::More;
 
 my %mocks;
 my @mocks;
@@ -16,22 +16,30 @@ my @mocks;
     use base qw/Class::Accessor::Fast/;
     BEGIN { __PACKAGE__->mk_accessors(qw/session expires flash/) };
 
-    sub flush { }
+    sub flush { $_[0]{flushed}++ }
 }
 
 use Catalyst::Plugin::Session::Test::Store (
-    backend => "Delegate",
-    config  => {
+    extra_tests => 3,
+    backend     => "Delegate",
+    config      => {
         get_delegate => sub {
             my ( $model, $id ) = @_;
             
-            return $mocks{$id} || do {
+            if ( my $mock = $mocks{$id} ) {
+                $mock->{reloaded}++;
+                return $mock;
+            } else {
                 my $mock = MockDelegate->new({});
-
                 push @mocks, $mock;
-                $mocks{$id} = $mock;
+                return $mocks{$id} = $mock;
             }
         },
     },
 );
 
+is(
+    (($_->{flushed}||0) - ($_->{reloaded}||0)),
+    1,
+    "object flushed an even number of times"
+) for @mocks;

@@ -19,10 +19,8 @@ sub session_store_model_name {
 sub session_store_model {
     my ( $c, $id ) = @_;
 
-    # $id is ignored but may be used in overridden versions for e.g. keyspace
-    # partitioning
-
-    $c->model( $c->session_store_model_name );
+    # $id may be used in for e.g. keyspace partitioning
+    $c->model( $c->session_store_model_name, $id );
 }
 
 sub session_store_delegate {
@@ -50,9 +48,9 @@ sub get_session_store_delegate {
     $model->$method( $id );
 }
 
-sub _clear_session_instance_data {
+sub finalize_session {
     my ( $c, @args ) = @_;
-    my $ret = $c->NEXT::_clear_session_instance_data(@args); # let the session plugin do it's thing
+    my $ret = $c->NEXT::finalize_session(@args); # let the session plugin do it's thing
     $c->finalize_session_delegate($c->_session_store_delegate);
     $c->_session_store_delegate(undef);
 }
