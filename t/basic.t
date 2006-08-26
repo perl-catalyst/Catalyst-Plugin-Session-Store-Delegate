@@ -24,7 +24,6 @@ use Catalyst::Plugin::Session::Test::Store (
     config  => {
         get_delegate => sub {
             my ( $model, $id ) = @_;
-            warn "model: $model";
             
             return $mocks{$id} || do {
                 my $mock = MockDelegate->new({});
