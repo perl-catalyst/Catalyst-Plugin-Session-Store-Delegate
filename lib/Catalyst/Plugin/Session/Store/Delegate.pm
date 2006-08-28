@@ -67,9 +67,9 @@ sub finalize_session_delegate {
 }
 
 sub session_store_delegate_key_to_accessor {
-    my ( $self, $key, $operation ) = @_;
+    my ( $self, $key, $operation, @args ) = @_;
     my ( $field, $id ) = split(':', $key, 2);
-    return ( $id, $field, ($operation eq "delete" ? (undef) : ()) ); # delete is effectively set to undef
+    return ( $id, $field, ($operation eq "delete" ? (undef, @args) : @args ) ); # delete is effectively set to undef
     # return ( $id, join("_", $operation, $field) ); # for (get|set|delete)_foo type accessors
     # return ( $id, $operation, $field ) # for get("foo"), set("foo") type accessors
 }
@@ -83,9 +83,9 @@ sub get_session_data {
 
 sub store_session_data {
     my ( $c, $key, $value ) = @_;
-    my ( $id, $accessor, @args ) = $c->session_store_delegate_key_to_accessor($key, "set");
+    my ( $id, $accessor, @args ) = $c->session_store_delegate_key_to_accessor($key, "set", $value);
 
-    $c->session_store_delegate($id)->$accessor( $value, @args );
+    $c->session_store_delegate($id)->$accessor(@args);
 }
 
 sub delete_session_data {
