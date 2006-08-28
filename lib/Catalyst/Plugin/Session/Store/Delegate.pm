@@ -31,7 +31,12 @@ sub session_store_delegate {
     my $obj = $c->_session_store_delegate;
 
     unless($obj) {
-        $obj = $c->get_session_store_delegate( $id || $c->sessionid );
+        unless ($id) {
+            $c->create_session_id_if_needed;
+            $id = $c->sessionid;
+        }
+
+        $obj = $c->get_session_store_delegate( $id );
         $c->_session_store_delegate($obj)
     }
 
