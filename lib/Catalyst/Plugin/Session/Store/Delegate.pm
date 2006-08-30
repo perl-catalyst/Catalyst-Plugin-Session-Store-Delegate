@@ -22,7 +22,8 @@ sub session_store_model {
     my ( $c, $id ) = @_;
 
     # $id may be used in for e.g. keyspace partitioning
-    $c->model( $c->session_store_model_name, $id );
+    my $name = $c->session_store_model_name;
+    $c->model( $name, $id ) || die "Couldn't find a model named $name";
 }
 
 sub session_store_delegate {
@@ -36,7 +37,7 @@ sub session_store_delegate {
             $id = $c->sessionid;
         }
 
-        $obj = $c->get_session_store_delegate( $id );
+        $obj = $c->get_session_store_delegate($id);
         $c->_session_store_delegate($obj)
     }
 
@@ -52,7 +53,7 @@ sub get_session_store_delegate {
 
     # allow methods or arbitrary code refs
     my $method = $c->config->{session}{get_delegate} || "get_session_store_delegate";
-    $model->$method( $id );
+    $model->$method($id) || die "couldn't get delegate from model: $model with method: $method";
 }
 
 sub _clear_session_instance_data {
