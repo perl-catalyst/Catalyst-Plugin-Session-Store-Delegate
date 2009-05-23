@@ -12,5 +12,7 @@ test_requires 'Test::More' => '0';
 test_requires 'Test::use::ok' => '0';
 requires 'MRO::Compat' => '0';
 
+resources repository => 'http://dev.catalyst.perl.org/repos/Catalyst/trunk/Catalyst-Plugin-Session-Store-Delegate/';
+
 WriteAll;
 
