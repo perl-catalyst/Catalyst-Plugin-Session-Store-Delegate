@@ -17,7 +17,7 @@ __PACKAGE__->mk_accessors(qw/_session_store_delegate/);
 
 sub session_store_model_name {
     my $c = shift;
-    $c->config->{session}{model} || "Sessions";
+    $c->_session_plugin_config->{model} || "Sessions";
 }
 
 sub session_store_model {
@@ -54,7 +54,7 @@ sub get_session_store_delegate {
     my $model = $c->session_store_model($id);
 
     # allow methods or arbitrary code refs
-    my $method = $c->config->{session}{get_delegate} || "get_session_store_delegate";
+    my $method = $c->_session_plugin_config->{get_delegate} || "get_session_store_delegate";
     $model->$method($id) || die "couldn't get delegate from model: $model with method: $method";
 }
 
