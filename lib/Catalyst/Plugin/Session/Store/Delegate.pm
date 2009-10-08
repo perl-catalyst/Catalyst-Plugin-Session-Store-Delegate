@@ -1,15 +1,13 @@
 #!/usr/bin/perl
 
 package Catalyst::Plugin::Session::Store::Delegate;
-use base qw/
-    Catalyst::Plugin::Session::Store
-    Class::Accessor::Fast
-/;
 
-use strict;
-use warnings;
-
+use Moose;
 use MRO::Compat;
+use namespace::clean -except => 'meta';
+
+extends 'Catalyst::Plugin::Session::Store';
+with 'MooseX::Emulate::Class::Accessor::Fast';
 
 our $VERSION = "0.04";
 
@@ -112,6 +110,8 @@ sub delete_expired_sessions {
         $model->delete_expired_sessions;
     }
 }
+
+__PACKAGE__->meta->make_immutable;
 
 __PACKAGE__;
 
