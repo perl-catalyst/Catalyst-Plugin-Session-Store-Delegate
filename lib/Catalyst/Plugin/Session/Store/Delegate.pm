@@ -139,7 +139,7 @@ The model is used to retrieve the delegate object for a given session ID.
 
 This is normally something like DBIC's resultset object.
 
-The model must respond to the C<get_delegate> method or closure in the sesion
+The model must respond to the C<get_delegate> method or closure in the session
 config hash (defaults to C<get_session_store_delegate>).
 
 An object B<must always> be returned from this method, even if it means
@@ -160,7 +160,7 @@ If necessary, the delegate should maintain an internal reference count of the
 stored fields, so that it can garbage collect itself when all fields have been
 deleted.
 
-The fields are arbitrary, and are goverend by the various session plugins.
+The fields are arbitrary, and are governed by the various session plugins.
 
 The basic keys that must be supported are:
 
